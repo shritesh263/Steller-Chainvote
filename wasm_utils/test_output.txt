@@ -1,0 +1,8 @@
+    Checking wasm_utils v0.1.0 (C:\Users\Shritesh\OneDrive\Desktop\level 2\wasm_utils)
+error[E0463]: can't find crate for `core`
+  |
+  = note: the `wasm32-unknown-unknown` target may not be installed
+  = help: consider downloading the target with `rustup target add wasm32-unknown-unknown`
+
+For more information about this error, try `rustc --explain E0463`.
+error: could not compile `wasm_utils` (lib) due to 1 previous error

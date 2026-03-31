@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChainVote - Premium Decentralized Polling</title>
+    
+    <!-- Dependencies (Now handled by npm/Vite) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Custom Styles -->
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Ambient Animated Background -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <nav class="navbar">
+        <div class="logo"><i class="ph-fill ph-check-square-offset" style="color:#7c3aed"></i> ChainVote</div>
+        <div style="display: flex; gap: 0.5rem;">
+            <button class="btn" id="connect-albedo-btn" onclick="connectWallet('albedo')" style="background: #000; border: 1px solid rgba(255,255,255,0.2);">
+                <i class="ph ph-wallet"></i> Albedo
+            </button>
+            <button class="btn" id="connect-btn" onclick="connectWallet('freighter')">
+                <i class="ph ph-wallet"></i> Freighter
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>Decentralized Polling.</h1>
+        <p>Unstoppable, transparent voting heavily secured by the Stellar Testnet. Create polls and watch the blockchain act as your ultimate source of truth.</p>
+        
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-value" id="stat-polls">0</div>
+                <div class="stat-label">Total Polls</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-votes">0</div>
+                <div class="stat-label">Total Votes</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-users">0</div>
+                <div class="stat-label">Participants</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-trust">---</div>
+                <div class="stat-label">Trust Score (Rust WASM)</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Main Form and Polls Area -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <!-- Create Poll Card -->
+            <div class="card">
+                <h2><i class="ph-fill ph-plus-circle" style="color:#3b82f6; font-size: 1.5rem;"></i> Create a New Poll</h2>
+                <form class="form-group" id="create-poll-form" onsubmit="createPoll(event)">
+                    <input type="text" id="q" placeholder="What is your question?" required autocomplete="off">
+                    <div style="display:flex; gap:1rem; flex-wrap: wrap;">
+                        <input type="text" id="a" placeholder="Option A" required autocomplete="off" style="flex: 1; min-width: 150px;">
+                        <input type="text" id="b" placeholder="Option B" required autocomplete="off" style="flex: 1; min-width: 150px;">
+                        <input type="number" id="h" placeholder="Duration (hours)" min="1" required autocomplete="off" style="width: 150px;">
+                    </div>
+                    <button type="submit" class="action-btn">
+                        <i class="ph-fill ph-rocket-launch"></i> Deploy to Blockchain
+                    </button>
+                </form>
+            </div>
+
+            <!-- Active Polls List -->
+            <div class="card">
+                <h2><i class="ph-fill ph-fire" style="color:#f59e0b; font-size: 1.5rem;"></i> Trending Polls</h2>
+                <div class="polls-grid" id="polls">
+                    <!-- Dynamic Polls Rendered Here -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sidebar for Events -->
+        <div style="display: flex; flex-direction: column; gap: 2rem; align-self: start; position: sticky; top: 100px;">
+            <!-- Wallet Dashboard (Level 1 Requirement) -->
+            <div class="card" id="wallet-dashboard-card" style="display: none;">
+                <h2><i class="ph-fill ph-wallet" style="color:#06b6d4; font-size: 1.5rem;"></i> Level 1 Wallet</h2>
+                <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 8px; text-align: center;">
+                    <div style="color:#a1a1aa; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.5rem;">Native Balance (XLM)</div>
+                    <div id="wallet-balance" style="font-size: 2.5rem; font-weight: 800; color: white; line-height: 1;">--</div>
+                    <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button class="action-btn" style="flex:1; justify-content:center; background: rgba(255,255,255,0.1); box-shadow:none; padding: 0.5rem;" onclick="fetchBalance()">
+                            <i class="ph ph-arrows-clockwise"></i> Refresh
+                        </button>
+                        <a href="https://laboratory.stellar.org/#account-creator?network=test" target="_blank" class="action-btn" style="flex:1; justify-content:center; background: rgba(59,130,246,0.2); box-shadow:none; padding: 0.5rem; text-decoration: none;">
+                            <i class="ph ph-drop"></i> Fund
+                        </a>
+                    </div>
+                </div>
+                
+                <hr style="border:0; border-top: 1px solid rgba(255,255,255,0.05); margin: 1.5rem 0;">
+                
+                <form class="form-group" onsubmit="window.sendXLM ? sendXLM(event) : console.log('Legacy function')">
+                    <div style="color:#a1a1aa; font-size: 0.8rem; text-transform: uppercase;">Send XLM</div>
+                    <input type="text" id="send-dest" placeholder="Destination Address (G...)" required>
+                    <input type="number" id="send-amount" placeholder="Amount" step="0.1" min="0.1" required>
+                    <button type="submit" class="action-btn" style="width: 100%; justify-content:center;">
+                        <i class="ph-fill ph-paper-plane-tilt"></i> Send Transaction
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2><i class="ph-fill ph-activity" style="color:#7c3aed; font-size: 1.5rem;"></i> Network Activity</h2>
+                <div class="event-feed-panel" id="feed">
+                    <div style="color: #a1a1aa; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem; justify-content: center; height: 100px;">
+                        <i class="ph ph-spinner-gap" style="animation: spin 1s infinite linear; font-size: 1.25rem;"></i> Waiting for wallet connection...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI Overlays -->
+    <div id="tx-status" class="tx-bar"></div>
+    <div id="toast-container"></div>
+    
+    <footer>
+        <p>&copy; 2026 ChainVote Protocol. Built exclusively on Soroban.</p>
+    </footer>
+
+    <!-- Application Logic -->
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
